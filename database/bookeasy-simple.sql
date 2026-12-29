@@ -1,0 +1,11 @@
+CREATE DATABASE IF NOT EXISTS bookeasy;
+
+CREATE TABLE IF NOT EXISTS bookeasy.users (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, email VARCHAR(150) NOT NULL UNIQUE, phone VARCHAR(20) DEFAULT NULL, password VARCHAR(255) NOT NULL, role ENUM('user','admin') NOT NULL DEFAULT 'user', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+
+CREATE TABLE IF NOT EXISTS bookeasy.services (id INT AUTO_INCREMENT PRIMARY KEY, name VARCHAR(100) NOT NULL, description TEXT NOT NULL, duration INT NOT NULL DEFAULT 30, price DECIMAL(10,2) NOT NULL DEFAULT 0.00, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+
+CREATE TABLE IF NOT EXISTS bookeasy.appointments (id INT AUTO_INCREMENT PRIMARY KEY, user_id INT NOT NULL, service_id INT NOT NULL, name VARCHAR(100) NOT NULL, email VARCHAR(150) NOT NULL, appointment_date DATE NOT NULL, appointment_time TIME NOT NULL, reason TEXT NOT NULL, status ENUM('pending','approved','rejected','cancelled') NOT NULL DEFAULT 'pending', created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, CONSTRAINT fk_appointment_user FOREIGN KEY (user_id) REFERENCES bookeasy.users(id) ON DELETE CASCADE, CONSTRAINT fk_appointment_service FOREIGN KEY (service_id) REFERENCES bookeasy.services(id) ON DELETE CASCADE, INDEX idx_slot (service_id, appointment_date, appointment_time));
+
+CREATE TABLE IF NOT EXISTS bookeasy.sessions (id VARCHAR(128) PRIMARY KEY, data MEDIUMTEXT NOT NULL, updated_at INT NOT NULL, INDEX idx_updated (updated_at));
+
+INSERT INTO bookeasy.services (name, description, duration, price) VALUES ('General Consultation', 'A one-to-one meeting with a general consultant to discuss your problem and get expert advice.', 30, 1500.00), ('Dental Checkup', 'Complete dental examination including cleaning and a professional oral health review.', 45, 2500.00), ('Eye Examination', 'Full eye test for vision, eye pressure and general eye health by a qualified optometrist.', 30, 2000.00), ('Physiotherapy Session', 'Therapy session to help with joint pain, muscle injuries and body movement problems.', 60, 3000.00), ('Career Counseling', 'Guidance session to help students choose the right career path and plan their future.', 45, 1000.00), ('Skin Care Consultation', 'Consultation with a skin specialist for acne, allergies and general skin care.', 30, 2200.00);
